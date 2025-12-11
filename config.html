@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Watchface Settings</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 {
+      margin: 0 0 20px 0;
+      font-size: 24px;
+      color: #333;
+    }
+    .setting {
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    input[type="number"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .button {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .button:active {
+      background: #0051D5;
+    }
+    .help-text {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Watchface Settings</h1>
+    
+    <div class="setting">
+      <label for="timeFormat">Time Format</label>
+      <select id="timeFormat">
+        <option value="system">System Default</option>
+        <option value="12h">12-Hour</option>
+        <option value="24h">24-Hour</option>
+      </select>
+      <div class="help-text">Choose how to display the time</div>
+    </div>
+    
+    <div class="setting">
+      <label for="stepGoal">Daily Step Goal</label>
+      <input type="number" id="stepGoal" min="1000" max="50000" step="500" value="10000">
+      <div class="help-text">Set your daily step goal (1000-50000)</div>
+    </div>
+    
+    <button class="button" onclick="saveSettings()">Save Settings</button>
+  </div>
+  
+  <script>
+    // Get URL parameters
+    var urlParams = new URLSearchParams(window.location.search);
+    var timeFormat = urlParams.get('time_format') || 'system';
+    var stepGoal = urlParams.get('step_goal') || '10000';
+    
+    // Set form values
+    document.getElementById('timeFormat').value = timeFormat;
+    document.getElementById('stepGoal').value = stepGoal;
+    
+    function saveSettings() {
+      var settings = {
+        timeFormat: document.getElementById('timeFormat').value,
+        stepGoal: parseInt(document.getElementById('stepGoal').value)
+      };
+      
+      // Validate step goal
+      if (settings.stepGoal < 1000 || settings.stepGoal > 50000) {
+        alert('Step goal must be between 1000 and 50000');
+        return;
+      }
+      
+      // Send settings back to Pebble app
+      var location = 'pebblejs://close#' + encodeURIComponent(JSON.stringify(settings));
+      document.location = location;
+    }
+  </script>
+</body>
+</html>
+

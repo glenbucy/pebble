@@ -1,0 +1,90 @@
+// Pebble JavaScript App
+// This file runs in the Pebble mobile app and provides a configuration page
+
+Pebble.addEventListener('ready', function(e) {
+  console.log('PebbleKit JS ready!');
+  
+  // Load saved settings
+  var settings = loadSettings();
+  
+  // Send settings to watchface
+  sendSettings(settings);
+});
+
+// Handle app message from watchface
+Pebble.addEventListener('appmessage', function(e) {
+  console.log('Received message: ' + JSON.stringify(e.payload));
+});
+
+// Configuration page
+Pebble.addEventListener('showConfiguration', function(e) {
+  // Load current settings
+  var settings = loadSettings();
+  
+  // Build configuration URL with current settings
+  var url = 'https://raw.githack.com/yourusername/pebble-config/master/config.html';
+  url += '?time_format=' + encodeURIComponent(settings.timeFormat || 'system');
+  url += '&step_goal=' + encodeURIComponent(settings.stepGoal || 10000);
+  
+  console.log('Opening configuration page: ' + url);
+  Pebble.openURL(url);
+});
+
+// Handle configuration page result
+Pebble.addEventListener('webviewclosed', function(e) {
+  console.log('Configuration closed');
+  console.log('Response: ' + e.response);
+  
+  if (!e.response) {
+    return;
+  }
+  
+  // Parse the response
+  var config = JSON.parse(decodeURIComponent(e.response));
+  console.log('Configuration: ' + JSON.stringify(config));
+  
+  // Save settings
+  saveSettings(config);
+  
+  // Send settings to watchface
+  sendSettings(config);
+});
+
+// Load settings from localStorage
+function loadSettings() {
+  var settings = {
+    timeFormat: localStorage.getItem('timeFormat') || 'system',
+    stepGoal: parseInt(localStorage.getItem('stepGoal')) || 10000
+  };
+  return settings;
+}
+
+// Save settings to localStorage
+function saveSettings(settings) {
+  localStorage.setItem('timeFormat', settings.timeFormat);
+  localStorage.setItem('stepGoal', settings.stepGoal.toString());
+}
+
+// Send settings to watchface via AppMessage
+function sendSettings(settings) {
+  // Convert time format to number: system = -1, 12h = 0, 24h = 1
+  var timeFormatValue = -1;
+  if (settings.timeFormat === '12h') {
+    timeFormatValue = 0;
+  } else if (settings.timeFormat === '24h') {
+    timeFormatValue = 1;
+  }
+  
+  var message = {
+    'TIME_FORMAT': timeFormatValue,
+    'STEP_GOAL': settings.stepGoal
+  };
+  
+  console.log('Sending settings: ' + JSON.stringify(message));
+  Pebble.sendAppMessage(message, function(e) {
+    console.log('Settings sent successfully!');
+  }, function(e) {
+    console.log('Error sending settings: ' + e.error.message);
+  });
+}
+

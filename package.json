@@ -2,9 +2,10 @@
   "name": "my-watchface",
   "author": "Your Name",
   "version": "1.0.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
-  "dependencies": {},
   "pebble": {
     "displayName": "My Watchface",
     "uuid": "986024ca-b015-40b6-9805-b92975b9c08a",
@@ -21,10 +22,31 @@
     "watchapp": {
       "watchface": true
     },
-    "messageKeys": [],
+    "messageKeys": [
+      "TIME_FORMAT",
+      "STEP_GOAL"
+    ],
     "resources": {
       "media": []
     }
+  },
+  "description": "A simple Pebble watchface that displays the current time and date.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glenbucy/pebble.git"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/glenbucy/pebble/issues"
+  },
+  "homepage": "https://github.com/glenbucy/pebble#readme",
+  "devDependencies": {
+    "webpack": "^5.103.0",
+    "webpack-cli": "^6.0.1"
   }
 }
-
